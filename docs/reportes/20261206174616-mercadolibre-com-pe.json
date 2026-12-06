@@ -1,0 +1,302 @@
+{
+ "id": "20261206174616-mercadolibre-com-pe",
+ "url": "https://www.mercadolibre.com.pe/",
+ "url_final": "https://www.mercadolibre.com.pe/gz/account-verification?go=https%3A%2F%2Fwww.mercadolibre.com.pe%2F&tid=ad601597-ad86-4332-81c7-1f1d187e56f2",
+ "titulo": "Mercado Libre",
+ "fecha": "2026-12-06T12:47-05:00",
+ "duracion_seg": 19,
+ "error_carga": null,
+ "captura": "20261206174616-mercadolibre-com-pe.jpg",
+ "nivel": "medio",
+ "puntos": 32,
+ "resumen": {
+  "peticiones_total": 40,
+  "dominios_terceros": 6,
+  "empresas_terceras": 0,
+  "dominios_grupo": 6,
+  "cookies_total": 8,
+  "cookies_terceros": 0,
+  "cookies_grupo": 5,
+  "grupo": "Mercado Libre",
+  "id_dispositivo_dominios": [
+   ".mercadolibre.com",
+   ".mercadolibre.com.pe",
+   ".mercadopago.com",
+   ".mercadopago.com.pe"
+  ],
+  "cookies_mas_1_año": 4,
+  "almacenamiento_local": 0,
+  "rastreadores": 4,
+  "por_categoria": {
+   "analitica": 3,
+   "identificador": 1
+  },
+  "tecnicas_huella": []
+ },
+ "servicios": [
+  {
+   "servicio": "Melidata (analítica propia de Mercado Libre)",
+   "categoria": "analitica",
+   "descripcion": "Mide lo que haces en la página (clics, tiempo, a veces graba la sesión).",
+   "dominios": [
+    "http2.mlstatic.com",
+    "melidata.mercadolibre.com",
+    "melidata.mercadopago.com",
+    "melidata.mercadopago.com.pe",
+    "api.mercadolibre.com"
+   ]
+  },
+  {
+   "servicio": "Monitoreo (OpenTelemetry)",
+   "categoria": "analitica",
+   "descripcion": "Mide lo que haces en la página (clics, tiempo, a veces graba la sesión).",
+   "dominios": [
+    "o11y-proxy-otel-frontend.meli.com"
+   ]
+  },
+  {
+   "servicio": "Melidata (analítica de Mercado Libre)",
+   "categoria": "analitica",
+   "descripcion": "Mide lo que haces en la página (clics, tiempo, a veces graba la sesión).",
+   "dominios": [
+    ".mercadolibre.com.pe"
+   ]
+  },
+  {
+   "servicio": "Identificador de dispositivo (Mercado Libre / Mercado Pago)",
+   "categoria": "identificador",
+   "descripcion": "Te asigna un identificador único y duradero para reconocer tu navegador/dispositivo.",
+   "dominios": [
+    ".mercadolibre.com",
+    ".mercadopago.com",
+    ".mercadopago.com.pe",
+    ".mercadolibre.com.pe"
+   ]
+  }
+ ],
+ "huellas": [
+  {
+   "tecnica": "navegador",
+   "descripcion": "Lee datos del equipo: núcleos, memoria, plataforma, idiomas, plugins.",
+   "detalles": [
+    "deviceMemory",
+    "hardwareConcurrency",
+    "userAgentData (alta precisión)",
+    "webdriver"
+   ],
+   "scripts": [
+    {
+     "script": "https://http2.mlstatic.com/storage/melidata-js-sdk/js/3/0.7.14/melidata.min.js",
+     "servicio": "Melidata (analítica propia de Mercado Libre)"
+    },
+    {
+     "script": "https://http2.mlstatic.com/frontend-assets/web-monitoring/1.7.0-alpha/bases.min.js",
+     "servicio": "Monitoreo de navegación"
+    }
+   ]
+  },
+  {
+   "tecnica": "pantalla",
+   "descripcion": "Lee tamaño y profundidad de color de la pantalla.",
+   "detalles": [
+    "availHeight",
+    "availWidth"
+   ],
+   "scripts": [
+    {
+     "script": "https://http2.mlstatic.com/storage/melidata-js-sdk/js/3/0.7.14/melidata.min.js",
+     "servicio": "Melidata (analítica propia de Mercado Libre)"
+    }
+   ]
+  }
+ ],
+ "terceros": [
+  {
+   "dominio": "http2.mlstatic.com",
+   "dueño": "mlstatic.com",
+   "servicio": "Melidata (analítica propia de Mercado Libre)",
+   "categoria": "analitica",
+   "peticiones": 29,
+   "tipos": {
+    "stylesheet": 2,
+    "script": 22,
+    "font": 3,
+    "image": 1,
+    "fetch": 1
+   },
+   "relacion": "grupo",
+   "grupo": "Mercado Libre"
+  },
+  {
+   "dominio": "melidata.mercadolibre.com",
+   "dueño": "mercadolibre.com",
+   "servicio": "Melidata (analítica propia de Mercado Libre)",
+   "categoria": "analitica",
+   "peticiones": 2,
+   "tipos": {
+    "image": 2
+   },
+   "relacion": "grupo",
+   "grupo": "Mercado Libre"
+  },
+  {
+   "dominio": "o11y-proxy-otel-frontend.meli.com",
+   "dueño": "meli.com",
+   "servicio": "Monitoreo (OpenTelemetry)",
+   "categoria": "analitica",
+   "peticiones": 2,
+   "tipos": {
+    "fetch": 2
+   },
+   "relacion": "grupo",
+   "grupo": "Mercado Libre"
+  },
+  {
+   "dominio": "melidata.mercadopago.com",
+   "dueño": "mercadopago.com",
+   "servicio": "Melidata (analítica propia de Mercado Libre)",
+   "categoria": "analitica",
+   "peticiones": 1,
+   "tipos": {
+    "image": 1
+   },
+   "relacion": "grupo",
+   "grupo": "Mercado Libre"
+  },
+  {
+   "dominio": "melidata.mercadopago.com.pe",
+   "dueño": "mercadopago.com.pe",
+   "servicio": "Melidata (analítica propia de Mercado Libre)",
+   "categoria": "analitica",
+   "peticiones": 1,
+   "tipos": {
+    "image": 1
+   },
+   "relacion": "grupo",
+   "grupo": "Mercado Libre"
+  },
+  {
+   "dominio": "api.mercadolibre.com",
+   "dueño": "mercadolibre.com",
+   "servicio": "Melidata (analítica propia de Mercado Libre)",
+   "categoria": "analitica",
+   "peticiones": 1,
+   "tipos": {
+    "xhr": 1
+   },
+   "relacion": "grupo",
+   "grupo": "Mercado Libre"
+  }
+ ],
+ "cookies": [
+  {
+   "nombre": "_d2id",
+   "dominio": ".mercadolibre.com",
+   "propia": false,
+   "relacion": "grupo",
+   "servicio": "Identificador de dispositivo (Mercado Libre / Mercado Pago)",
+   "categoria": "identificador",
+   "dias": 400.0,
+   "segura": true,
+   "httpOnly": false,
+   "sameSite": "None",
+   "tamaño": 36
+  },
+  {
+   "nombre": "_d2id",
+   "dominio": ".mercadolibre.com",
+   "propia": false,
+   "relacion": "grupo",
+   "servicio": "Identificador de dispositivo (Mercado Libre / Mercado Pago)",
+   "categoria": "identificador",
+   "dias": 365.0,
+   "segura": true,
+   "httpOnly": false,
+   "sameSite": "None",
+   "tamaño": 38
+  },
+  {
+   "nombre": "_d2id",
+   "dominio": ".mercadopago.com",
+   "propia": false,
+   "relacion": "grupo",
+   "servicio": "Identificador de dispositivo (Mercado Libre / Mercado Pago)",
+   "categoria": "identificador",
+   "dias": 400.0,
+   "segura": true,
+   "httpOnly": false,
+   "sameSite": "None",
+   "tamaño": 36
+  },
+  {
+   "nombre": "_d2id",
+   "dominio": ".mercadopago.com",
+   "propia": false,
+   "relacion": "grupo",
+   "servicio": "Identificador de dispositivo (Mercado Libre / Mercado Pago)",
+   "categoria": "identificador",
+   "dias": 365.0,
+   "segura": true,
+   "httpOnly": false,
+   "sameSite": "None",
+   "tamaño": 38
+  },
+  {
+   "nombre": "_d2id",
+   "dominio": ".mercadopago.com.pe",
+   "propia": false,
+   "relacion": "grupo",
+   "servicio": "Identificador de dispositivo (Mercado Libre / Mercado Pago)",
+   "categoria": "identificador",
+   "dias": 400.0,
+   "segura": true,
+   "httpOnly": false,
+   "sameSite": "None",
+   "tamaño": 36
+  },
+  {
+   "nombre": "_d2id",
+   "dominio": ".mercadolibre.com.pe",
+   "propia": true,
+   "relacion": "propia",
+   "servicio": "Identificador de dispositivo (Mercado Libre / Mercado Pago)",
+   "categoria": "identificador",
+   "dias": 400.0,
+   "segura": true,
+   "httpOnly": false,
+   "sameSite": "None",
+   "tamaño": 36
+  },
+  {
+   "nombre": "_mldataSessionId",
+   "dominio": ".mercadolibre.com.pe",
+   "propia": true,
+   "relacion": "propia",
+   "servicio": "Melidata (analítica de Mercado Libre)",
+   "categoria": "analitica",
+   "dias": 0.0,
+   "segura": true,
+   "httpOnly": false,
+   "sameSite": "None",
+   "tamaño": 36
+  },
+  {
+   "nombre": "_csrf",
+   "dominio": "www.mercadolibre.com.pe",
+   "propia": true,
+   "relacion": "propia",
+   "servicio": null,
+   "categoria": null,
+   "dias": null,
+   "segura": true,
+   "httpOnly": true,
+   "sameSite": "None",
+   "tamaño": 24
+  }
+ ],
+ "almacenamiento": {
+  "localStorage": [],
+  "sessionStorage": []
+ },
+ "nota": "Visita simulada sin iniciar sesión y sin aceptar el aviso de cookies; al aceptar o iniciar sesión, normalmente se cargan más rastreadores."
+}

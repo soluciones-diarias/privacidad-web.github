@@ -1,5 +1,15 @@
 [
  {
+  "id": "20261206174616-mercadolibre-com-pe",
+  "url": "https://www.mercadolibre.com.pe/",
+  "titulo": "Mercado Libre",
+  "fecha": "2026-12-06T12:47-05:00",
+  "nivel": "medio",
+  "rastreadores": 4,
+  "cookies": 8,
+  "huella": []
+ },
+ {
   "id": "20261206172354-mercadolibre-com-pe",
   "url": "https://www.mercadolibre.com.pe/",
   "titulo": "Mercado Libre",
