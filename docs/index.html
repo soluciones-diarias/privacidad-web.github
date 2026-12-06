@@ -140,11 +140,14 @@
       <summary>Cómo crear el token (2 minutos)</summary>
       <ol class="sub">
         <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
-        <li><b>Token name:</b> privacidad-web · <b>Expiration:</b> la que prefieras (ej. 1 año).</li>
-        <li><b>Resource owner:</b> la organización donde está este repositorio (<span id="t-owner"></span>).</li>
-        <li><b>Repository access:</b> Only select repositories → <b id="t-repo"></b>.</li>
-        <li><b>Permissions → Repository permissions:</b> <b>Actions: Read and write</b> y <b>Contents: Read-only</b>.</li>
-        <li>Pulsa <b>Generate token</b>, cópialo y pégalo aquí abajo.</li>
+        <li><b>Token name:</b> privacidad-web.</li>
+        <li><b>Resource owner:</b> abre la lista y elige <b id="t-owner2"></b> (no tu usuario).
+          <br><i>¿No aparece?</i> Actívalo en <a id="t-orglink" target="_blank" rel="noopener">la configuración de la organización</a>: marca “Allow access via fine-grained personal access tokens”, elige “Do not require administrator approval” y guarda. Luego recarga el formulario.</li>
+        <li><b>Expiration:</b> la que prefieras (ej. 366 days).</li>
+        <li><b>Repository access:</b> <i>Only select repositories</i> → elige <b id="t-repo2"></b>.</li>
+        <li>Baja a <b>Permissions → sección “Repositories”</b> (no “Account”) → <b>+ Add permissions</b>:
+          <b>Actions → Read and write</b> y <b>Contents → Read-only</b>.</li>
+        <li>Pulsa <b>Generate token</b>, copia el código <code>github_pat_…</code> (solo se muestra una vez) y pégalo aquí abajo.</li>
       </ol>
     </details>
     <div class="fila">
@@ -435,8 +438,9 @@ const REPO = (() => {
   const repo = parte && parte !== "docs" && !parte.endsWith(".html") ? parte : dueño + ".github.io";
   return dueño + "/" + repo;
 })();
-$("#t-owner").textContent = REPO.split("/")[0];
-$("#t-repo").textContent = REPO.split("/")[1];
+$("#t-owner2").textContent = REPO.split("/")[0];
+$("#t-repo2").textContent = REPO.split("/")[1];
+$("#t-orglink").href = `https://github.com/organizations/${REPO.split("/")[0]}/settings/personal-access-tokens`;
 const API = `https://api.github.com/repos/${REPO}`;
 const token = () => almacen.get("pw_token");
 const cab = (extra = {}) => ({ "Accept": "application/vnd.github+json", "Authorization": `Bearer ${token()}`, ...extra });
