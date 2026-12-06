@@ -71,6 +71,9 @@
   .lista-rep button:hover { border-color:var(--acento); }
   details summary { cursor:pointer; color:var(--acento); font-weight:600; margin:8px 0; }
   .aviso { font-size:.85rem; color:var(--sub); background:var(--chip); padding:10px 12px; border-radius:10px; }
+  .marcador { display:inline-block; margin:8px 0 2px; padding:9px 16px; border-radius:10px; background:var(--acento); color:#fff !important; font-weight:700; text-decoration:none; cursor:grab; }
+  .btn-ext { display:inline-block; margin:4px 6px 4px 0; padding:7px 12px; border:1px solid var(--borde); border-radius:9px; text-decoration:none; font-size:.85rem; }
+  code.enl { background:var(--chip); padding:6px 9px; border-radius:8px; font-size:.78rem; word-break:break-all; flex:1; min-width:200px; }
   footer { text-align:center; color:var(--sub); font-size:.8rem; margin-top:30px; }
   a { color:var(--acento); }
 </style>
@@ -119,6 +122,7 @@
     <h2>✅ Recomendaciones para ti</h2>
     <div id="recos">Analizando…</div>
   </div>
+  <div id="acciones-yo"></div>
 </section>
 
 <!-- =============================== PESTAÑA 2 =============================== -->
@@ -430,6 +434,44 @@ async function recolectar() {
     .map(r => `<div class="reco ${r.nivel}"><b>${r.titulo}</b><div class="como">${r.como}</div></div>`).join("");
 }
 recolectar();
+setTimeout(() => { $("#acciones-yo").innerHTML = accionesRapidas(""); }, 0);
+
+
+// ============================================================ acciones rápidas
+const LIMPIADOR = "javascript:(()=>{let n=0;const h=location.hostname.split('.');const X='=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=';document.cookie.split(';').forEach(c=>{const k=c.split('=')[0].trim();if(!k)return;n++;['/',location.pathname].forEach(p=>{document.cookie=k+X+p;for(let i=0;i<h.length-1;i++){const d=h.slice(i).join('.');document.cookie=k+X+p+';domain=.'+d;document.cookie=k+X+p+';domain='+d;}});});try{localStorage.clear()}catch(e){}try{sessionStorage.clear()}catch(e){}try{indexedDB.databases().then(l=>l.forEach(d=>indexedDB.deleteDatabase(d.name)))}catch(e){}try{caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}catch(e){}try{navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()))}catch(e){}alert('🧹 '+location.hostname+'\\n'+n+' cookies borradas + datos guardados.\\nLas cookies protegidas (HttpOnly) bórralas desde el candado junto a la URL.');location.reload();})()";
+
+function accionesRapidas(dominio) {
+  const sitio = dominio ? `https://${dominio}` : "";
+  const enlaceChrome = dominio ? `chrome://settings/content/siteDetails?site=${encodeURIComponent(sitio)}` : "chrome://settings/content/all";
+  const enlaceEdge = dominio ? `edge://settings/content/siteDetails?site=${encodeURIComponent(sitio)}` : "edge://settings/content/allSites";
+  return `<div class="card"><h2>🧹 Acciones rápidas</h2>
+    <div class="reco medio"><b>1. Botón “Limpiar este sitio” (un clic)</b>
+      <div class="como">Arrastra este botón a tu barra de favoritos (Ctrl+Shift+B para mostrarla). Luego, estando en ${dominio ? `<b>${esc(dominio)}</b> o cualquier otra web` : "cualquier web"}, haz clic en él: borra sus cookies, datos guardados y caché, y recarga la página.<br>
+      <a class="marcador" href="${LIMPIADOR.replace(/"/g, "&quot;")}" onclick="alert('Arrástrame a la barra de favoritos y úsame estando en la web que quieras limpiar.');return false;">🧹 Limpiar este sitio</a>
+      <span class="sub"> · Solo borra los datos de la web donde lo uses. Las cookies HttpOnly (algunas de sesión) se borran con la opción 2.</span></div></div>
+    <div class="reco medio"><b>2. Borrar TODO lo que guardó ${dominio ? esc(dominio) : "un sitio"} (incluidas cookies protegidas)</b>
+      <div class="como">Copia el enlace, pégalo en la barra de direcciones y pulsa <b>Borrar datos</b>:
+        <div class="fila" style="margin-top:6px"><code class="enl">${esc(enlaceChrome)}</code><button class="sec" data-copiar="${esc(enlaceChrome)}">Copiar (Chrome)</button>
+        <button class="sec" data-copiar="${esc(enlaceEdge)}">Copiar (Edge)</button></div>
+        Firefox: clic en el <b>candado</b> junto a la URL → <b>Borrar cookies y datos del sitio</b>.
+        ${dominio && /mercadolibre|mercadopago/.test(dominio) ? "<br>Repite con <b>mercadopago.com.pe</b>, <b>mercadolibre.com</b> y <b>mercadopago.com</b>: comparten el identificador de dispositivo." : ""}</div></div>
+    <div class="reco bajo"><b>3. Instalar protección (un clic cada una)</b>
+      <div class="como">
+        <a class="btn-ext" href="https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh" target="_blank" rel="noopener">uBlock Origin Lite · Chrome</a>
+        <a class="btn-ext" href="https://microsoftedge.microsoft.com/addons/detail/ublock-origin/odfafepnkmbhccpbejgmiehpchacaeak" target="_blank" rel="noopener">uBlock Origin · Edge</a>
+        <a class="btn-ext" href="https://addons.mozilla.org/es/firefox/addon/ublock-origin/" target="_blank" rel="noopener">uBlock Origin · Firefox</a>
+        <a class="btn-ext" href="https://addons.mozilla.org/es/firefox/addon/multi-account-containers/" target="_blank" rel="noopener">Contenedores · Firefox</a>
+        <a class="btn-ext" href="https://brave.com/es/download/" target="_blank" rel="noopener">Brave (huella aleatoria)</a>
+      </div></div>
+    <div class="reco bajo"><b>4. Separar cuentas</b>
+      <div class="como">Chrome/Edge: clic en tu foto de perfil (arriba a la derecha) → <b>Agregar perfil</b>. Usa un perfil distinto por cada cuenta; así no comparten cookies ni el identificador de dispositivo.</div></div>
+  </div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-copiar]");
+  if (!b) return;
+  navigator.clipboard.writeText(b.dataset.copiar).then(() => { const t = b.textContent; b.textContent = "✓ Copiado"; setTimeout(() => b.textContent = t, 1500); });
+});
 
 // ============================================================ PESTAÑA 2: análisis
 const REPO = (() => {
@@ -530,7 +572,7 @@ $("#a-btn").onclick = async () => {
   } catch (e) { estado("⚠️ " + e.message, false); btn.disabled = false; }
 };
 
-const NOM_CAT = { antifraude: "Antifraude / huella del dispositivo", publicidad: "Publicidad", social: "Redes sociales",
+const NOM_CAT = { identificador: "Identificador de dispositivo", antifraude: "Antifraude / huella del dispositivo", publicidad: "Publicidad", social: "Redes sociales",
   analitica: "Analítica", marketing: "Marketing", consentimiento: "Aviso de cookies", soporte: "Soporte", cdn: "Contenido técnico", otro: "Otros" };
 const NOM_TEC = { canvas: "Canvas", webgl: "WebGL (tarjeta gráfica)", audio: "Audio", fuentes: "Fuentes instaladas", webrtc: "WebRTC (IP)",
   navegador: "Datos del equipo", pantalla: "Pantalla", bateria: "Batería", dispositivos: "Cámara/micrófono", permisos: "Permisos", zona_horaria: "Zona horaria" };
@@ -547,6 +589,9 @@ async function verReporte(id, rep) {
 
   // recomendaciones específicas del sitio
   const R = [];
+  const idsDisp = s.id_dispositivo_dominios || [];
+  if (idsDisp.length) R.push(["alto", `Te asigna un identificador de dispositivo en ${idsDisp.length} dominio(s)`,
+    `La cookie de identificador está en: ${idsDisp.join(", ")}. Sirve para reconocer tu navegador durante mucho tiempo y relacionar todas las cuentas que abras desde él${s.grupo ? ` en los sitios de ${s.grupo}` : ""}. Bórrala de todos esos dominios (ver Acciones rápidas) y usa un perfil de navegador distinto por cuenta.`]);
   if (cats.antifraude) R.push(["alto", "Este sitio genera una huella de tu dispositivo",
     "Usa servicios antifraude/antibots. Varias cuentas creadas desde el mismo equipo e IP serán vinculadas aunque uses correos distintos. Para pruebas legítimas con varias cuentas, pide al sitio un entorno de pruebas o que pongan tu IP en lista blanca."]);
   if ((s.tecnicas_huella || []).length >= 2) R.push(["alto", `Usa ${s.tecnicas_huella.length} técnicas de huella digital (${s.tecnicas_huella.map(t => NOM_TEC[t] || t).join(", ")})`,
@@ -559,6 +604,8 @@ async function verReporte(id, rep) {
     "Borra los datos de este sitio: candado junto a la URL → Cookies y datos del sitio → borrar."]);
   if (rep.servicios.some(x => /graba sesiones/.test(x.servicio))) R.push(["medio", "Graba tu sesión (movimientos del mouse, clics, lo que escribes en formularios no protegidos)",
     "Es legal y común, pero considera no escribir datos sensibles fuera de los campos de contraseña."]);
+  if ((cats.analitica || 0) && !cats.publicidad && !cats.social && s.grupo) R.push(["medio", `Usa analítica propia de ${s.grupo}`,
+    "No comparte tus datos con redes publicitarias externas en esta visita, pero registra lo que haces con sus propias herramientas (y lo cruza entre sus sitios)."]);
   if (!R.length) R.push(["bajo", "Rastreo bajo", "Este sitio carga pocos rastreadores en una visita sin sesión."]);
 
   const filasServ = Object.keys(NOM_CAT).filter(c => rep.servicios.some(x => x.categoria === c)).map(c =>
@@ -570,10 +617,11 @@ async function verReporte(id, rep) {
       <td class="mono">${h.scripts.map(x => `${x.servicio ? `<span class="chip cat-antifraude">${esc(x.servicio)}</span><br>` : ""}${esc(x.script)}`).join("<br><br>")}</td></tr>`).join("");
 
   const filasCookies = rep.cookies.map(c => `<tr><td class="mono">${esc(c.nombre)}</td><td class="mono">${esc(c.dominio)}</td>
-      <td>${c.propia ? "Propia" : `<span class="chip cat-${esc(c.categoria || "otro")}">${esc(c.servicio || "Tercero")}</span>`}</td>
+      <td>${c.relacion === "grupo" ? `<span class="chip">Mismo grupo${s.grupo ? " (" + esc(s.grupo) + ")" : ""}</span>` : c.propia ? '<span class="chip">Propia</span>' : '<span class="chip">Tercero</span>'}
+        ${c.servicio ? `<br><span class="chip cat-${esc(c.categoria === "identificador" ? "antifraude" : c.categoria || "otro")}">${esc(c.servicio)}</span>` : ""}</td>
       <td>${c.dias == null ? "Sesión" : c.dias > 365 ? `<b>${Math.round(c.dias / 30)} meses</b>` : c.dias >= 1 ? Math.round(c.dias) + " días" : "< 1 día"}</td></tr>`).join("");
 
-  const filasTerceros = rep.terceros.slice(0, 60).map(t => `<tr><td class="mono">${esc(t.dominio)}</td>
+  const filasTerceros = rep.terceros.slice(0, 60).map(t => `<tr><td class="mono">${esc(t.dominio)}${t.relacion === "grupo" ? `<br><span class="chip">Mismo grupo (${esc(t.grupo)})</span>` : ""}</td>
       <td>${t.servicio ? `<span class="chip cat-${esc(t.categoria)}">${esc(t.servicio)}</span>` : `<span class="sub">${esc(NOM_CAT[t.categoria] || t.categoria)}</span>`}</td>
       <td>${t.peticiones}</td><td class="sub">${esc(Object.keys(t.tipos).join(", "))}</td></tr>`).join("");
 
@@ -592,6 +640,8 @@ async function verReporte(id, rep) {
     <div class="cifras">
       <div class="cifra"><b>${s.rastreadores}</b><span>rastreadores conocidos</span></div>
       <div class="cifra"><b>${s.empresas_terceras}</b><span>empresas externas reciben datos</span></div>
+      ${s.grupo ? `<div class="cifra"><b>${s.dominios_grupo || 0}</b><span>dominios de ${esc(s.grupo)} (mismo grupo)</span></div>` : ""}
+      ${idsDisp.length ? `<div class="cifra" style="outline:2px solid var(--mal)"><b>${idsDisp.length}</b><span>dominios con ID de dispositivo</span></div>` : ""}
       <div class="cifra"><b>${s.cookies_total}</b><span>cookies (${s.cookies_terceros} de terceros)</span></div>
       <div class="cifra"><b>${(s.tecnicas_huella || []).length}</b><span>técnicas de huella digital</span></div>
       <div class="cifra"><b>${s.peticiones_total}</b><span>peticiones de red</span></div>
@@ -602,15 +652,17 @@ async function verReporte(id, rep) {
   <div class="card"><h2>✅ Recomendaciones para este sitio</h2>
     ${R.map(([n, t, c]) => `<div class="reco ${n}"><b>${esc(t)}</b><div class="como">${esc(c)}</div></div>`).join("")}</div>
 
+  ${accionesRapidas(new URL(rep.url_final || rep.url).hostname)}
+
   <div class="card"><h2>🏢 Servicios y rastreadores detectados</h2>${filasServ || '<span class="sub">No se detectaron rastreadores conocidos.</span>'}</div>
 
   <div class="card"><h2>🧬 Técnicas de huella digital y quién las usa</h2>
     ${filasHuella ? `<div class="tabla"><table><tr><th>Técnica</th><th>Script que la usa</th></tr>${filasHuella}</table></div>` : '<span class="sub">No se detectaron técnicas de huella digital.</span>'}</div>
 
   <div class="card"><h2>🍪 Cookies (${rep.cookies.length})</h2>
-    ${filasCookies ? `<div class="tabla"><table><tr><th>Nombre</th><th>Dominio</th><th>Origen</th><th>Duración</th></tr>${filasCookies}</table></div>` : '<span class="sub">Sin cookies.</span>'}</div>
+    ${filasCookies ? `<div class="tabla"><table><tr><th>Nombre</th><th>Dominio</th><th>Origen / para qué</th><th>Duración</th></tr>${filasCookies}</table></div>` : '<span class="sub">Sin cookies.</span>'}</div>
 
-  <div class="card"><h2>🌍 A quién envía datos (${rep.terceros.length} dominios externos)</h2>
+  <div class="card"><h2>🌍 A quién envía datos (${rep.terceros.length} dominios fuera del sitio)</h2>
     ${filasTerceros ? `<div class="tabla"><table><tr><th>Dominio</th><th>Servicio</th><th>Peticiones</th><th>Tipo</th></tr>${filasTerceros}</table></div>` : '<span class="sub">No contacta dominios externos.</span>'}</div>
 
   <div class="card"><h2>💾 Datos guardados en tu navegador</h2>

@@ -34,6 +34,79 @@ ESPERA_SEG = 12          # tiempo que se deja "vivir" la página tras cargar
 # Dominios de segundo nivel por país (para saber cuál es el dominio "dueño")
 SLD = {"com", "net", "org", "gob", "gov", "edu", "co", "ac", "nom", "mil", "int", "info"}
 
+# Dominios que pertenecen a la misma empresa (no se cuentan como "terceros")
+GRUPOS = {
+    "Mercado Libre": ["mercadolibre", "mercadopago", "mercadolivre", "mlstatic", "meli.com", "mercadoshops", "mercadoenvios"],
+    "Google": ["google.", "googleapis", "gstatic", "youtube", "ytimg", "googleusercontent", "ggpht", "doubleclick", "googletagmanager", "google-analytics", "googlesyndication", "googleadservices"],
+    "Meta": ["facebook", "fbcdn", "instagram", "whatsapp", "fbsbx"],
+    "Microsoft": ["microsoft", "live.com", "msn.com", "bing.com", "office", "azure", "msftauth", "clarity.ms", "linkedin", "licdn"],
+    "Amazon": ["amazon.", "media-amazon", "ssl-images-amazon", "amazon-adsystem", "primevideo"],
+    "Falabella": ["falabella", "sodimac", "tottus", "linio", "fazil", "cmr"],
+    "Intercorp": ["plazavea", "promart", "oechsle", "vivanda", "inkafarma", "interbank", "realplaza"],
+    "Cencosud": ["wong.pe", "metro.pe", "cencosud", "paris.cl", "jumbo"],
+    "Ripley": ["ripley", "simple.ripley"],
+    "TikTok": ["tiktok", "byteoversea", "ibytedtos", "tiktokcdn"],
+}
+
+
+def grupo_de(host):
+    h = (host or "").lower()
+    for nombre, pats in GRUPOS.items():
+        if any(p in h for p in pats):
+            return nombre
+    return None
+
+
+# Cookies conocidas por su nombre: (prefijo, servicio, categoría)
+COOKIES_CONOCIDAS = [
+    ("_d2id", "Identificador de dispositivo (Mercado Libre / Mercado Pago)", "identificador"),
+    ("_ga", "Google Analytics (identificador de visitante)", "analitica"),
+    ("_gid", "Google Analytics", "analitica"),
+    ("_gcl", "Google Ads (conversiones)", "publicidad"),
+    ("_fbp", "Meta Pixel (identificador de navegador)", "social"),
+    ("_fbc", "Meta Pixel (clic en anuncio)", "social"),
+    ("_ttp", "TikTok Pixel", "social"),
+    ("_tt_", "TikTok Pixel", "social"),
+    ("_hj", "Hotjar (graba sesiones)", "analitica"),
+    ("_clck", "Microsoft Clarity", "analitica"),
+    ("_clsk", "Microsoft Clarity", "analitica"),
+    ("_uet", "Microsoft Ads", "publicidad"),
+    ("_pin", "Pinterest", "social"),
+    ("_scid", "Snapchat", "social"),
+    ("ajs_", "Segment", "analitica"),
+    ("mp_", "Mixpanel", "analitica"),
+    ("amplitude", "Amplitude", "analitica"),
+    ("_dd_s", "Datadog RUM", "analitica"),
+    ("optanon", "OneTrust (aviso de cookies)", "consentimiento"),
+    ("cookieconsent", "Aviso de cookies", "consentimiento"),
+    ("_px", "HUMAN / PerimeterX (antibots)", "antifraude"),
+    ("datadome", "DataDome (antibots)", "antifraude"),
+    ("_abck", "Akamai Bot Manager (huella del dispositivo)", "antifraude"),
+    ("bm_sz", "Akamai Bot Manager", "antifraude"),
+    ("bm_sv", "Akamai Bot Manager", "antifraude"),
+    ("ak_bmsc", "Akamai Bot Manager", "antifraude"),
+    ("__cf_bm", "Cloudflare Bot Management", "antifraude"),
+    ("cf_clearance", "Cloudflare (verificación antibots)", "antifraude"),
+    ("incap_ses", "Imperva (antibots)", "antifraude"),
+    ("visid_incap", "Imperva (identificador de visitante)", "antifraude"),
+    ("device_id", "Identificador de dispositivo", "identificador"),
+    ("deviceid", "Identificador de dispositivo", "identificador"),
+    ("did", "Identificador de dispositivo (probable)", "identificador"),
+    ("_mldata", "Melidata (analítica de Mercado Libre)", "analitica"),
+]
+
+
+def cookie_conocida(nombre):
+    n = nombre.lower()
+    for pref, srv, cat in COOKIES_CONOCIDAS:
+        if pref == "did":
+            if n in ("did", "_did"):
+                return srv, cat
+        elif n.startswith(pref):
+            return srv, cat
+    return None, None
+
+
 # ------------------------------------------------------------------ catálogo
 # patrón (parte del dominio) -> (empresa / servicio, categoría)
 CATALOGO = [
@@ -60,6 +133,13 @@ CATALOGO = [
     ("scorecardresearch.com", "comScore", "analitica"),
     ("quantserve.com", "Quantcast", "analitica"),
     ("cloudflareinsights.com", "Cloudflare Web Analytics", "analitica"),
+    ("melidata", "Melidata (analítica propia de Mercado Libre)", "analitica"),
+    ("web-monitoring", "Monitoreo de navegación", "analitica"),
+    ("o11y", "Monitoreo (OpenTelemetry)", "analitica"),
+    ("otel", "Monitoreo (OpenTelemetry)", "analitica"),
+    ("/collect", "Recolección de eventos", "analitica"),
+    ("telemetry", "Telemetría", "analitica"),
+    ("beacon", "Beacon de analítica", "analitica"),
     # Publicidad
     ("doubleclick.net", "Google Ads / DoubleClick", "publicidad"),
     ("googleadservices.com", "Google Ads", "publicidad"),
@@ -151,6 +231,7 @@ DESCRIP_CATEGORIA = {
     "soporte": "Chat o soporte al cliente.",
     "marketing": "Marketing, notificaciones o atribución de campañas.",
     "cdn": "Contenido técnico (imágenes, librerías, fuentes).",
+    "identificador": "Te asigna un identificador único y duradero para reconocer tu navegador/dispositivo.",
     "otro": "Tercero no catalogado.",
 }
 
@@ -352,16 +433,30 @@ def analizar(url, id_reporte, permitir_local=False):
 
     host_final = urllib.parse.urlparse(url_final).hostname or host_principal
     dueños_propios = {dueño, dominio_dueño(host_final)}
+    grupo_sitio = grupo_de(host_final) or grupo_de(host_principal)
+
+    def relacion(host):
+        if dominio_dueño(host) in dueños_propios:
+            return "propia"
+        if grupo_sitio and grupo_de(host) == grupo_sitio:
+            return "grupo"
+        return "tercero"
 
     # ---- terceros
-    terceros = {}
+    terceros, propios_rastreo = {}, {}
     for r in peticiones:
         h = urllib.parse.urlparse(r["url"]).hostname or ""
-        if not h or dominio_dueño(h) in dueños_propios:
+        if not h:
             continue
+        rel = relacion(h)
         nombre, cat = clasificar(r["url"])
+        if rel == "propia":
+            if nombre and cat in ("analitica", "antifraude", "marketing"):
+                propios_rastreo.setdefault(nombre, {"servicio": nombre, "categoria": cat, "dominios": set()})["dominios"].add(h)
+            continue
         d = terceros.setdefault(h, {"dominio": h, "dueño": dominio_dueño(h), "servicio": nombre,
-                                    "categoria": cat, "peticiones": 0, "tipos": {}})
+                                    "categoria": cat, "peticiones": 0, "tipos": {},
+                                    "relacion": rel, "grupo": grupo_sitio if rel == "grupo" else grupo_de(h)})
         d["peticiones"] += 1
         d["tipos"][r["tipo"]] = d["tipos"].get(r["tipo"], 0) + 1
         if nombre and not d["servicio"]:
@@ -371,12 +466,15 @@ def analizar(url, id_reporte, permitir_local=False):
     # ---- cookies
     lista_cookies = []
     for c in cookies:
-        propia = dominio_dueño(c["domain"]) in dueños_propios
-        nombre_srv, cat = (None, None) if propia else clasificar(c["domain"])
+        rel = relacion(c["domain"].lstrip("."))
+        propia = rel == "propia"
+        nombre_srv, cat = cookie_conocida(c["name"])
+        if not nombre_srv and not propia:
+            nombre_srv, cat = clasificar(c["domain"])
         exp = c.get("expires", -1)
         dias = None if exp in (-1, None) or exp <= 0 else round((exp - time.time()) / 86400, 1)
         lista_cookies.append({
-            "nombre": c["name"], "dominio": c["domain"], "propia": propia,
+            "nombre": c["name"], "dominio": c["domain"], "propia": propia, "relacion": rel,
             "servicio": nombre_srv, "categoria": cat,
             "dias": dias, "segura": c.get("secure"), "httpOnly": c.get("httpOnly"),
             "sameSite": c.get("sameSite"), "tamaño": len(c.get("value", "")),
@@ -411,15 +509,32 @@ def analizar(url, id_reporte, permitir_local=False):
                                                      "descripcion": DESCRIP_CATEGORIA.get(d["categoria"], ""),
                                                      "dominios": []})
             s["dominios"].append(d["dominio"])
+    for p_ in propios_rastreo.values():
+        s = servicios.setdefault(p_["servicio"], {"servicio": p_["servicio"], "categoria": p_["categoria"],
+                                                  "descripcion": DESCRIP_CATEGORIA.get(p_["categoria"], ""),
+                                                  "dominios": []})
+        s["dominios"] += sorted(p_["dominios"])
+    for c in lista_cookies:
+        if c["servicio"] and c["categoria"] not in (None, "cdn", "otro"):
+            s = servicios.setdefault(c["servicio"], {"servicio": c["servicio"], "categoria": c["categoria"],
+                                                     "descripcion": DESCRIP_CATEGORIA.get(c["categoria"], ""),
+                                                     "dominios": []})
+            if c["dominio"] not in s["dominios"]:
+                s["dominios"].append(c["dominio"])
+    ids_dispositivo = sorted({c["dominio"] for c in lista_cookies if c["categoria"] == "identificador"})
     fuertes = {"canvas", "webgl", "audio", "fuentes", "webrtc"}
     usa_huella = [t["tecnica"] for t in lista_tecnicas if t["tecnica"] in fuertes]
 
     resumen = {
         "peticiones_total": len(peticiones),
         "dominios_terceros": len(lista_terceros),
-        "empresas_terceras": len({d["dueño"] for d in lista_terceros}),
+        "empresas_terceras": len({d["dueño"] for d in lista_terceros if d["relacion"] == "tercero"}),
+        "dominios_grupo": sum(1 for d in lista_terceros if d["relacion"] == "grupo"),
         "cookies_total": len(lista_cookies),
-        "cookies_terceros": sum(1 for c in lista_cookies if not c["propia"]),
+        "cookies_terceros": sum(1 for c in lista_cookies if c["relacion"] == "tercero"),
+        "cookies_grupo": sum(1 for c in lista_cookies if c["relacion"] == "grupo"),
+        "grupo": grupo_sitio,
+        "id_dispositivo_dominios": ids_dispositivo,
         "cookies_mas_1_año": sum(1 for c in lista_cookies if c["dias"] and c["dias"] > 365),
         "almacenamiento_local": len(almacen.get("localStorage", [])),
         "rastreadores": len(servicios),
@@ -431,8 +546,10 @@ def analizar(url, id_reporte, permitir_local=False):
 
     # ---- nivel de rastreo (orientativo)
     puntos = (min(len(servicios), 15) * 3 + len(usa_huella) * 6 + min(resumen["cookies_terceros"], 20)
-              + resumen["por_categoria"].get("antifraude", 0) * 4)
-    nivel = "bajo" if puntos < 15 else "medio" if puntos < 35 else "alto" if puntos < 60 else "muy alto"
+              + resumen["por_categoria"].get("antifraude", 0) * 4
+              + (8 if ids_dispositivo else 0) + min(len(ids_dispositivo), 5) * 2
+              + resumen["cookies_mas_1_año"])
+    nivel = "bajo" if puntos < 12 else "medio" if puntos < 35 else "alto" if puntos < 60 else "muy alto"
 
     reporte = {
         "id": id_reporte, "url": url, "url_final": url_final, "titulo": titulo,
