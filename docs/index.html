@@ -457,10 +457,12 @@ $("#t-guardar").onclick = async () => {
   almacen.set("pw_token", t); $("#t-token").value = "";
   $("#t-estado").textContent = "Verificando…";
   try {
-    const r = await fetch(API, { headers: cab() });
-    $("#t-estado").innerHTML = r.ok ? "✅ Token válido y guardado." : `⚠️ GitHub respondió ${r.status}. Revisa que el token tenga acceso a ${esc(REPO)}.`;
+    const r = await fetch(`${API}/actions/workflows`, { headers: cab() });
+    if (r.ok) $("#t-estado").innerHTML = "✅ Token guardado y con acceso a Actions. (Si al analizar sale error 403, a “Actions” le falta <b>Read and write</b>.)";
+    else if (r.status === 401) $("#t-estado").innerHTML = "⚠️ Token inválido o vencido. Cópialo de nuevo.";
+    else $("#t-estado").innerHTML = `⚠️ El token no tiene acceso a Actions de ${esc(REPO)}. Revisa que <b>Resource owner</b> sea <b>${esc(REPO.split("/")[0])}</b> y que en Repositories tenga <b>Actions: Read and write</b>.`;
   } catch (e) { $("#t-estado").textContent = "⚠️ No se pudo verificar (sin conexión)."; }
-  setTimeout(pintarToken, 2500);
+  setTimeout(pintarToken, 9000);
 };
 $("#t-borrar").onclick = () => { almacen.del("pw_token"); pintarToken(); };
 
@@ -503,6 +505,9 @@ $("#a-btn").onclick = async () => {
     const r = await fetch(`${API}/actions/workflows/analizar.yml/dispatches`, {
       method: "POST", headers: cab({ "Content-Type": "application/json" }),
       body: JSON.stringify({ ref: "main", inputs: { url, id } }) });
+    if (r.status === 403) throw new Error(`El token no tiene permiso para iniciar el análisis. Crea uno nuevo con Resource owner “${REPO.split("/")[0]}”, acceso a ${REPO.split("/")[1]} y Actions: Read and write (ver Configuración).`);
+    if (r.status === 401) throw new Error("El token es inválido o venció. Borra el token y guarda uno nuevo.");
+    if (r.status === 404) throw new Error("GitHub no encuentra el workflow o el token no tiene acceso a este repositorio.");
     if (r.status !== 204) throw new Error(`GitHub respondió ${r.status}: ${(await r.text()).slice(0, 150)}`);
     const inicio = Date.now();
     while (Date.now() - inicio < 8 * 60 * 1000) {
