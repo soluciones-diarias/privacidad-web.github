@@ -1,0 +1,51 @@
+name: Analizar página
+
+# Lo dispara la web (botón "Analizar") o puedes correrlo a mano desde Actions.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "URL a analizar (https://...)"
+        required: true
+      id:
+        description: "Identificador del reporte (lo pone la web)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: analisis
+  cancel-in-progress: false
+
+jobs:
+  analizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar navegador automático
+        run: |
+          pip install --quiet playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Analizar
+        env:
+          URL_OBJETIVO: ${{ inputs.url }}
+          ID_REPORTE: ${{ inputs.id }}
+        run: python analizar.py "$URL_OBJETIVO" "$ID_REPORTE"
+
+      - name: Guardar reporte
+        run: |
+          git config user.name "privacidad-web"
+          git config user.email "privacidad-web@users.noreply.github.com"
+          git add docs/reportes
+          git diff --cached --quiet || git commit -m "Reporte: ${{ inputs.url }}"
+          git pull --rebase
+          git push

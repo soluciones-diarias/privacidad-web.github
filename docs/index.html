@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>¿Qué ve una web de mí?</title>
+<style>
+  :root { --bg:#f4f5f8; --card:#fff; --txt:#1b2232; --sub:#667085; --borde:#e3e6ec; --acento:#4f46e5;
+          --ok:#16a34a; --medio:#d97706; --mal:#dc2626; --info:#0284c7; --chip:#eef0f5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0e1320; --card:#171e2e; --txt:#e7ebf3; --sub:#97a1b5; --borde:#273147; --chip:#222b3f; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); line-height:1.45; }
+  .envoltura { max-width:1100px; margin:auto; padding:0 18px 50px; }
+  header { padding:26px 0 6px; }
+  h1 { margin:0; font-size:1.65rem; }
+  h2 { font-size:1.15rem; margin:0 0 12px; }
+  h3 { font-size:1rem; margin:18px 0 8px; }
+  .sub { color:var(--sub); font-size:.92rem; }
+  .pestanas { display:flex; gap:6px; margin:18px 0 16px; border-bottom:1px solid var(--borde); }
+  .pestanas button { background:none; border:0; padding:10px 16px; font-size:.97rem; color:var(--sub); cursor:pointer; border-bottom:3px solid transparent; font-weight:600; }
+  .pestanas button.activa { color:var(--acento); border-color:var(--acento); }
+  .panel { display:none; } .panel.activo { display:block; }
+  .card { background:var(--card); border:1px solid var(--borde); border-radius:14px; padding:18px; margin-bottom:16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
+  .dato { background:var(--card); border:1px solid var(--borde); border-radius:12px; padding:12px 14px; }
+  .dato .et { font-size:.78rem; color:var(--sub); text-transform:uppercase; letter-spacing:.03em; display:flex; justify-content:space-between; gap:6px; }
+  .dato .val { font-weight:600; margin-top:4px; word-break:break-word; }
+  .dato .exp { font-size:.8rem; color:var(--sub); margin-top:4px; }
+  .nivel { font-size:.68rem; padding:2px 7px; border-radius:20px; font-weight:700; text-transform:none; letter-spacing:0; white-space:nowrap; }
+  .n-alto { background:color-mix(in srgb,var(--mal) 16%,transparent); color:var(--mal); }
+  .n-medio { background:color-mix(in srgb,var(--medio) 18%,transparent); color:var(--medio); }
+  .n-bajo { background:color-mix(in srgb,var(--ok) 16%,transparent); color:var(--ok); }
+  .n-info { background:color-mix(in srgb,var(--info) 15%,transparent); color:var(--info); }
+  .huella { font-family:ui-monospace,Consolas,monospace; font-size:1.05rem; background:var(--chip); padding:10px 14px; border-radius:10px; word-break:break-all; }
+  .no-ven li { margin:4px 0; }
+  .reco { border-left:4px solid var(--acento); padding:10px 14px; background:var(--card); border-radius:8px; margin:10px 0; border:1px solid var(--borde); border-left-width:4px; }
+  .reco.alto { border-left-color:var(--mal); } .reco.medio { border-left-color:var(--medio); } .reco.bajo { border-left-color:var(--ok); }
+  .reco b { display:block; margin-bottom:3px; }
+  .reco .como { font-size:.88rem; color:var(--sub); }
+  .reco a { color:var(--acento); }
+  input, select { padding:10px 12px; border:1px solid var(--borde); border-radius:10px; background:var(--card); color:var(--txt); font-size:.95rem; }
+  button.pri { padding:10px 18px; border:0; border-radius:10px; background:var(--acento); color:#fff; font-weight:600; font-size:.95rem; cursor:pointer; }
+  button.pri:disabled { opacity:.6; cursor:wait; }
+  button.sec { padding:7px 12px; border:1px solid var(--borde); border-radius:9px; background:transparent; color:var(--sub); cursor:pointer; font-size:.85rem; }
+  .fila { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .fila input[type=url] { flex:1; min-width:260px; }
+  .estado { margin-top:12px; font-size:.92rem; }
+  .barra { height:6px; background:var(--chip); border-radius:6px; overflow:hidden; margin-top:8px; }
+  .barra div { height:100%; width:30%; background:var(--acento); animation:mover 1.4s infinite ease-in-out; }
+  @keyframes mover { 0%{margin-left:-30%} 100%{margin-left:100%} }
+  table { width:100%; border-collapse:collapse; font-size:.85rem; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--borde); vertical-align:top; }
+  th { color:var(--sub); font-weight:600; font-size:.78rem; text-transform:uppercase; }
+  td.mono { font-family:ui-monospace,Consolas,monospace; font-size:.8rem; word-break:break-all; }
+  .tabla { overflow-x:auto; }
+  .chip { display:inline-block; background:var(--chip); border-radius:20px; padding:2px 9px; font-size:.78rem; margin:2px 3px 2px 0; }
+  .cat-antifraude { background:color-mix(in srgb,var(--mal) 15%,transparent); color:var(--mal); }
+  .cat-publicidad, .cat-social { background:color-mix(in srgb,var(--medio) 18%,transparent); color:var(--medio); }
+  .cat-analitica, .cat-marketing { background:color-mix(in srgb,var(--info) 15%,transparent); color:var(--info); }
+  .cifras { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin:12px 0; }
+  .cifra { background:var(--chip); border-radius:12px; padding:12px; text-align:center; }
+  .cifra b { display:block; font-size:1.6rem; }
+  .cifra span { font-size:.78rem; color:var(--sub); }
+  .reporte-top { display:flex; gap:16px; flex-wrap:wrap; }
+  .reporte-top img { width:320px; max-width:100%; border-radius:10px; border:1px solid var(--borde); }
+  .lista-rep { display:flex; flex-direction:column; gap:6px; }
+  .lista-rep button { text-align:left; display:flex; justify-content:space-between; gap:10px; align-items:center; width:100%; padding:10px 12px; border:1px solid var(--borde); border-radius:10px; background:var(--card); color:var(--txt); cursor:pointer; }
+  .lista-rep button:hover { border-color:var(--acento); }
+  details summary { cursor:pointer; color:var(--acento); font-weight:600; margin:8px 0; }
+  .aviso { font-size:.85rem; color:var(--sub); background:var(--chip); padding:10px 12px; border-radius:10px; }
+  footer { text-align:center; color:var(--sub); font-size:.8rem; margin-top:30px; }
+  a { color:var(--acento); }
+</style>
+</head>
+<body>
+<div class="envoltura">
+<header>
+  <h1>🕵️ ¿Qué ve una web de mí?</h1>
+  <div class="sub">Lo que cualquier página puede leer de tu navegador al entrar, y qué hace cada sitio con tus datos.</div>
+</header>
+
+<nav class="pestanas">
+  <button class="activa" data-p="yo">👤 Lo que ven de mí</button>
+  <button data-p="analizar">🔍 Analizar una página</button>
+</nav>
+
+<!-- =============================== PESTAÑA 1 =============================== -->
+<section class="panel activo" id="p-yo">
+  <div class="card">
+    <h2>Tu huella digital</h2>
+    <div class="huella" id="huella">Calculando…</div>
+    <p class="sub" id="huella-txt">Es un código que resume los datos de abajo. Si es igual en dos cuentas, la web puede saber que son del mismo equipo, aunque uses correos distintos o borres las cookies.</p>
+  </div>
+
+  <h3>🌐 Tu conexión</h3>
+  <div class="grid" id="g-red"></div>
+  <h3>💻 Tu equipo y navegador</h3>
+  <div class="grid" id="g-equipo"></div>
+  <h3>🧬 Datos para la huella digital</h3>
+  <div class="grid" id="g-huella"></div>
+  <h3>🔐 Privacidad y permisos</h3>
+  <div class="grid" id="g-priv"></div>
+
+  <div class="card" style="margin-top:18px">
+    <h2>🚫 Lo que una web NO puede ver</h2>
+    <ul class="no-ven">
+      <li><b>Tu dirección MAC</b>: solo la conoce tu router. Ninguna página web puede leerla.</li>
+      <li><b>Tu cuenta de Google</b>: una web no sabe con qué cuenta estás conectado, salvo que tú pulses “Iniciar sesión con Google”. El recuadro de Google que a veces aparece con tu foto lo ves solo tú; la página no recibe nada hasta que aceptas. <i>Google</i> sí te reconoce en las páginas que usan sus servicios (Analytics, Ads) si estás conectado a Google en ese navegador.</li>
+      <li><b>Tu IP local</b> (192.168.x.x): los navegadores actuales la ocultan (ver “WebRTC” arriba).</li>
+      <li><b>Tus archivos, contraseñas guardadas o historial</b> de otras páginas.</li>
+      <li><b>Las cookies de otras webs</b>: cada sitio solo lee las suyas (pero los rastreadores que están en muchos sitios sí te siguen entre ellos).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>✅ Recomendaciones para ti</h2>
+    <div id="recos">Analizando…</div>
+  </div>
+</section>
+
+<!-- =============================== PESTAÑA 2 =============================== -->
+<section class="panel" id="p-analizar">
+  <div class="card">
+    <h2>Analizar una página</h2>
+    <p class="sub">Un navegador automático (Chromium) visita la página en los servidores de GitHub y registra las cookies, los rastreadores, las técnicas de huella digital y a qué empresas envía datos. Toma 1–3 minutos.</p>
+    <div class="fila">
+      <input type="url" id="a-url" placeholder="https://www.mercadolibre.com.pe/">
+      <button class="pri" id="a-btn">Analizar</button>
+    </div>
+    <div class="estado" id="a-estado"></div>
+  </div>
+
+  <div class="card" id="config-token">
+    <h2>⚙️ Configuración (solo una vez)</h2>
+    <p class="sub">Para que el botón “Analizar” pueda pedirle a GitHub que haga el análisis, necesita un token de tu cuenta con permiso solo sobre este repositorio. Se guarda únicamente en este navegador.</p>
+    <details>
+      <summary>Cómo crear el token (2 minutos)</summary>
+      <ol class="sub">
+        <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
+        <li><b>Token name:</b> privacidad-web · <b>Expiration:</b> la que prefieras (ej. 1 año).</li>
+        <li><b>Resource owner:</b> la organización donde está este repositorio (<span id="t-owner"></span>).</li>
+        <li><b>Repository access:</b> Only select repositories → <b id="t-repo"></b>.</li>
+        <li><b>Permissions → Repository permissions:</b> <b>Actions: Read and write</b> y <b>Contents: Read-only</b>.</li>
+        <li>Pulsa <b>Generate token</b>, cópialo y pégalo aquí abajo.</li>
+      </ol>
+    </details>
+    <div class="fila">
+      <input type="password" id="t-token" placeholder="github_pat_..." style="flex:1;min-width:240px">
+      <button class="pri" id="t-guardar">Guardar</button>
+      <button class="sec" id="t-borrar">Borrar token</button>
+    </div>
+    <div class="estado" id="t-estado"></div>
+  </div>
+
+  <div class="card">
+    <h2>📁 Reportes</h2>
+    <div class="lista-rep" id="lista-rep"><span class="sub">Cargando…</span></div>
+  </div>
+
+  <div id="reporte"></div>
+</section>
+
+<footer>Esta página no guarda ni envía tus datos a ningún servidor propio. Solo consulta tu IP pública a un servicio externo (ipwho.is / ipify) y, en la pestaña de análisis, usa la API de GitHub con tu token.</footer>
+</div>
+
+<script>
+// ============================================================ utilidades
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sha256 = async txt => {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+};
+const almacen = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+};
+function dato(cont, etiqueta, valor, explicacion, nivel) {
+  const niv = nivel ? `<span class="nivel n-${nivel[0]}">${esc(nivel[1])}</span>` : "";
+  cont.insertAdjacentHTML("beforeend",
+    `<div class="dato"><div class="et"><span>${esc(etiqueta)}</span>${niv}</div>
+     <div class="val">${esc(valor)}</div>${explicacion ? `<div class="exp">${esc(explicacion)}</div>` : ""}</div>`);
+}
+const ID = { a: ["alto", "Identifica mucho"], m: ["medio", "Identifica algo"], b: ["bajo", "Común"], i: ["info", "Info"] };
+
+// Pestañas
+document.querySelectorAll(".pestanas button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".pestanas button").forEach(x => x.classList.toggle("activa", x === b));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("activo", p.id === "p-" + b.dataset.p));
+  if (b.dataset.p === "analizar") cargarLista();
+}));
+
+// ============================================================ PESTAÑA 1: recolección
+async function ipPublica() {
+  const fuentes = [
+    async () => { const r = await (await fetch("https://ipwho.is/?lang=es")).json();
+      if (!r.success) throw 0;
+      return { ip: r.ip, ciudad: r.city, region: r.region, pais: r.country, isp: r.connection?.isp || r.connection?.org,
+               asn: r.connection?.asn, zona: r.timezone?.id, tipo: r.type }; },
+    async () => { const r = await (await fetch("https://api.ipify.org?format=json")).json(); return { ip: r.ip }; },
+  ];
+  for (const f of fuentes) { try { return await f(); } catch (e) {} }
+  return null;
+}
+
+function webrtcIPs() {
+  return new Promise(resolve => {
+    const ips = new Set(); let mdns = false;
+    try {
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+      pc.createDataChannel("x");
+      pc.onicecandidate = e => {
+        if (!e.candidate) return;
+        const c = e.candidate.candidate;
+        const m = c.match(/(\d{1,3}(?:\.\d{1,3}){3}|[a-f0-9:]{6,})(?= \d+ typ)/i);
+        if (/\.local/.test(c)) mdns = true;
+        if (m) ips.add(m[1]);
+      };
+      pc.createOffer().then(o => pc.setLocalDescription(o));
+      setTimeout(() => { try { pc.close(); } catch (e) {} resolve({ ips: [...ips], mdns, soportado: true }); }, 2500);
+    } catch (e) { resolve({ ips: [], mdns: false, soportado: false }); }
+  });
+}
+
+function canvasHuella() {
+  try {
+    const c = document.createElement("canvas"); c.width = 280; c.height = 60;
+    const x = c.getContext("2d");
+    x.textBaseline = "top"; x.font = "16px 'Arial'"; x.fillStyle = "#f60"; x.fillRect(100, 1, 62, 20);
+    x.fillStyle = "#069"; x.fillText("¿Quién soy? 🕵️ Ñandú 123", 2, 15);
+    x.fillStyle = "rgba(102,204,0,.7)"; x.fillText("¿Quién soy? 🕵️ Ñandú 123", 4, 17);
+    x.globalCompositeOperation = "multiply"; x.fillStyle = "rgb(255,0,255)";
+    x.beginPath(); x.arc(50, 50, 50, 0, Math.PI * 2); x.fill();
+    return c.toDataURL();
+  } catch (e) { return null; }
+}
+
+function webglInfo() {
+  try {
+    const c = document.createElement("canvas");
+    const gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+    if (!gl) return null;
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    return {
+      fabricante: ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR),
+      modelo: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+      extensiones: (gl.getSupportedExtensions() || []).length,
+    };
+  } catch (e) { return null; }
+}
+
+async function audioHuella() {
+  try {
+    const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const ctx = new Ctx(1, 5000, 44100);
+    const osc = ctx.createOscillator(); osc.type = "triangle"; osc.frequency.value = 10000;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -50; comp.knee.value = 40; comp.ratio.value = 12; comp.attack.value = 0; comp.release.value = .25;
+    osc.connect(comp); comp.connect(ctx.destination); osc.start(0);
+    const buf = await ctx.startRendering();
+    let s = 0; const d = buf.getChannelData(0);
+    for (let i = 4500; i < 5000; i++) s += Math.abs(d[i]);
+    return s.toFixed(10);
+  } catch (e) { return null; }
+}
+
+function fuentesInstaladas() {
+  const candidatas = ["Arial","Arial Black","Calibri","Cambria","Candara","Comic Sans MS","Consolas","Constantia","Corbel",
+    "Courier New","Ebrima","Franklin Gothic Medium","Gabriola","Georgia","Impact","Lucida Console","Lucida Sans Unicode",
+    "Malgun Gothic","Microsoft Sans Serif","MS Gothic","Palatino Linotype","Segoe Print","Segoe Script","Segoe UI",
+    "Segoe UI Emoji","Sitka Text","Sylfaen","Tahoma","Times New Roman","Trebuchet MS","Verdana","Yu Gothic",
+    "Helvetica Neue","Menlo","Monaco","Avenir","Futura","Optima","Gill Sans","Ubuntu","DejaVu Sans","Liberation Sans",
+    "Noto Sans","Roboto","Open Sans","Lato","Montserrat","Source Sans Pro","Fira Code","JetBrains Mono","Cascadia Code",
+    "Bahnschrift","Leelawadee UI","Nirmala UI","HoloLens MDL2 Assets","Adobe Garamond Pro","Myriad Pro","Minion Pro"];
+  const base = ["monospace", "sans-serif", "serif"];
+  const c = document.createElement("canvas").getContext("2d");
+  const txt = "mmmmmmmmmmlli1WQ@#ñ";
+  const medir = f => { c.font = `72px ${f}`; return c.measureText(txt).width; };
+  const anchoBase = base.map(medir);
+  return candidatas.filter(f => base.some((b, i) => medir(`'${f}',${b}`) !== anchoBase[i]));
+}
+
+function bloqueadorAnuncios() {
+  return new Promise(res => {
+    const d = document.createElement("div");
+    d.className = "adsbox ad-banner ad-placeholder pub_300x250 textads";
+    d.style.cssText = "position:absolute;left:-999px;height:10px;width:10px;";
+    d.innerHTML = "&nbsp;"; document.body.appendChild(d);
+    setTimeout(() => { const bloq = d.offsetHeight === 0 || getComputedStyle(d).display === "none"; d.remove(); res(bloq); }, 300);
+  });
+}
+
+async function permisos() {
+  const res = {};
+  if (!navigator.permissions) return res;
+  for (const n of ["geolocation", "notifications", "camera", "microphone"]) {
+    try { res[n] = (await navigator.permissions.query({ name: n })).state; } catch (e) {}
+  }
+  return res;
+}
+
+async function altaPrecision() {
+  try {
+    if (!navigator.userAgentData) return null;
+    return await navigator.userAgentData.getHighEntropyValues(["platformVersion", "architecture", "model", "fullVersionList", "bitness"]);
+  } catch (e) { return null; }
+}
+
+function detectarNavegador() {
+  const ua = navigator.userAgent;
+  if (navigator.brave) return "Brave";
+  if (/Edg\//.test(ua)) return "Microsoft Edge";
+  if (/OPR\//.test(ua)) return "Opera";
+  if (/Firefox\//.test(ua)) return "Firefox";
+  if (/Chrome\//.test(ua)) return "Google Chrome";
+  if (/Safari\//.test(ua)) return "Safari";
+  return "Desconocido";
+}
+
+async function recolectar() {
+  const gR = $("#g-red"), gE = $("#g-equipo"), gH = $("#g-huella"), gP = $("#g-priv");
+  const [ip, rtc, audio, perm, alta, adblock] = await Promise.all([
+    ipPublica(), webrtcIPs(), audioHuella(), permisos(), altaPrecision(), bloqueadorAnuncios()]);
+  const zonaNav = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const gl = webglInfo(), canvas = canvasHuella(), fuentes = fuentesInstaladas();
+  const canvasHash = canvas ? (await sha256(canvas)).slice(0, 16) : null;
+  const navName = detectarNavegador();
+  const vpnProbable = ip && ((ip.tipo && /hosting|business/i.test(ip.tipo)) ||
+                       /vpn|hosting|cloud|datacenter|digitalocean|amazon|google cloud|ovh|hetzner|m247|choopa|vultr|linode/i.test(ip.isp || ""));
+  const zonaDistinta = ip && ip.zona && ip.zona !== zonaNav;
+
+  // ---- Conexión
+  dato(gR, "IP pública", ip ? ip.ip : "No se pudo obtener", "La ven todas las webs. Identifica tu conexión (casa, trabajo o celular).", ID.a);
+  if (ip && ip.ciudad) dato(gR, "Ubicación aproximada", `${ip.ciudad}, ${ip.region} – ${ip.pais}`, "Deducida de la IP (no es tu dirección exacta).", ID.m);
+  if (ip && ip.isp) dato(gR, "Proveedor de internet", `${ip.isp}${ip.asn ? " (AS" + ip.asn + ")" : ""}`, "Se ve en la IP.", ID.m);
+  dato(gR, "¿VPN o proxy?", ip ? (vpnProbable ? "Probablemente sí" : "No detectado (conexión normal)") : "—",
+       "Muchas webs bloquean o revisan más a quienes usan VPN.", ID.i);
+  dato(gR, "WebRTC", !rtc.soportado ? "Desactivado" : (rtc.ips.length ? rtc.ips.join(", ") : "Sin IPs visibles") + (rtc.mdns ? " · IP local oculta ✓" : ""),
+       "WebRTC (videollamadas) puede revelar tu IP real aunque uses VPN.",
+       rtc.ips.some(x => ip && x !== ip.ip && !/^(10|192\.168|172\.)/.test(x) && x.includes(".")) ? ["alto", "Posible fuga"] : ID.i);
+
+  // ---- Equipo
+  dato(gE, "Navegador", `${navName}${alta?.fullVersionList ? " " + (alta.fullVersionList.find(b => !/Not|Chromium/.test(b.brand))?.version || "") : ""}`, "", ID.b);
+  dato(gE, "Sistema operativo", alta?.platform ? `${navigator.userAgentData.platform} ${alta.platformVersion || ""} ${alta.architecture || ""} ${alta.bitness ? alta.bitness + " bits" : ""}` : navigator.platform,
+       "Las webs pueden pedir la versión exacta del sistema (alta precisión).", ID.b);
+  dato(gE, "User-Agent", navigator.userAgent, "Texto que tu navegador envía a todas las webs.", ID.m);
+  dato(gE, "Pantalla", `${screen.width}×${screen.height} · escala ${devicePixelRatio} · ${screen.colorDepth} bits`, "Resolución y escala.", ID.m);
+  dato(gE, "Ventana", `${innerWidth}×${innerHeight}`, "Tamaño actual de la ventana.", ID.b);
+  dato(gE, "Procesador (núcleos)", navigator.hardwareConcurrency ?? "—", "Hilos lógicos de tu CPU.", ID.m);
+  dato(gE, "Memoria RAM", navigator.deviceMemory ? `≥ ${navigator.deviceMemory} GB (redondeado)` : "No disponible", "Los navegadores la redondean a propósito.", ID.b);
+  dato(gE, "Tarjeta gráfica", gl ? gl.modelo : "No disponible", "Modelo exacto de GPU vía WebGL.", ID.a);
+  dato(gE, "Pantalla táctil", navigator.maxTouchPoints > 0 ? `Sí (${navigator.maxTouchPoints} puntos)` : "No", "", ID.b);
+  dato(gE, "Idiomas", (navigator.languages || [navigator.language]).join(", "), "Del navegador / sistema.", ID.m);
+  dato(gE, "Zona horaria", `${zonaNav} (UTC${-new Date().getTimezoneOffset() / 60 >= 0 ? "+" : ""}${-new Date().getTimezoneOffset() / 60})`,
+       zonaDistinta ? `No coincide con la de tu IP (${ip.zona}): las webs lo usan para detectar VPN.` : (ip && ip.zona ? "Coincide con la de tu IP." : ""), zonaDistinta ? ["alto", "No coincide"] : ID.b);
+  if (navigator.connection) dato(gE, "Tipo de conexión", `${navigator.connection.effectiveType || ""} ${navigator.connection.downlink ? "~" + navigator.connection.downlink + " Mbps" : ""}`, "", ID.b);
+
+  // ---- Huella
+  dato(gH, "Huella canvas", canvasHash || "Bloqueada", "Cada equipo dibuja esta imagen oculta un poco distinto.", canvasHash ? ID.a : ["bajo", "Protegida"]);
+  dato(gH, "Huella de audio", audio || "Bloqueada", "Resultado de procesar un sonido inaudible.", audio ? ID.m : ["bajo", "Protegida"]);
+  dato(gH, "Fuentes detectadas", `${fuentes.length}: ${fuentes.slice(0, 12).join(", ")}${fuentes.length > 12 ? "…" : ""}`, "Las tipografías instaladas (Office, Adobe, programas) te distinguen mucho.", fuentes.length > 25 ? ID.a : ID.m);
+  dato(gH, "WebGL", gl ? `${gl.fabricante} · ${gl.extensiones} extensiones` : "Desactivado", "", gl ? ID.m : ["bajo", "Protegido"]);
+  dato(gH, "PDF integrado / plugins", `${navigator.pdfViewerEnabled ? "Visor PDF activo" : "Sin visor PDF"} · ${navigator.plugins.length} plugins`, "", ID.b);
+  dato(gH, "Modo automatizado", navigator.webdriver ? "Sí (navegador controlado por programa)" : "No", "Si es “sí”, muchas webs te tratan como bot.", navigator.webdriver ? ["alto", "Bot"] : ID.b);
+
+  // ---- Privacidad
+  dato(gP, "Cookies", navigator.cookieEnabled ? "Activadas" : "Desactivadas", "Las webs guardan un identificador tuyo en cookies.", ID.i);
+  dato(gP, "Señal “No rastrear” / GPC", `DNT: ${navigator.doNotTrack === "1" ? "sí" : "no"} · GPC: ${navigator.globalPrivacyControl ? "sí" : "no"}`,
+       "Piden a las webs no vender/compartir tus datos (no todas lo respetan).", ID.i);
+  dato(gP, "Bloqueador de anuncios", adblock ? "Detectado ✓" : "No detectado", "Bloquea muchos rastreadores de terceros.", adblock ? ["bajo", "Bien"] : ["medio", "Recomendado"]);
+  const nombresPerm = { geolocation: "Ubicación", notifications: "Notificaciones", camera: "Cámara", microphone: "Micrófono" };
+  dato(gP, "Permisos de esta página", Object.entries(perm).map(([k, v]) => `${nombresPerm[k]}: ${v === "granted" ? "permitido" : v === "denied" ? "bloqueado" : "preguntar"}`).join(" · ") || "—",
+       "Revisa en cada web qué permisos le diste (candado junto a la URL).", ID.i);
+  let previa = almacen.get("pw_visitas"); const visitas = (parseInt(previa || "0") || 0) + 1; almacen.set("pw_visitas", visitas);
+  dato(gP, "Almacenamiento local", `Esta página te reconoce: visita n.º ${visitas}`, "Así una web te recuerda aunque no inicies sesión (localStorage, como una cookie).", ID.i);
+
+  // ---- Huella total
+  const componentes = [navigator.userAgent, navigator.language, (navigator.languages || []).join(), zonaNav,
+    screen.width, screen.height, screen.colorDepth, devicePixelRatio, navigator.hardwareConcurrency, navigator.deviceMemory,
+    navigator.maxTouchPoints, gl && gl.modelo, gl && gl.fabricante, canvasHash, audio, fuentes.join(), navigator.platform];
+  const huella = (await sha256(componentes.join("|"))).slice(0, 32);
+  const anterior = almacen.get("pw_huella");
+  $("#huella").textContent = huella.match(/.{1,8}/g).join(" ");
+  $("#huella-txt").innerHTML += anterior ? (anterior === huella
+      ? " <b>Es la misma que en tu visita anterior:</b> tu equipo es reconocible de forma estable."
+      : " <b>Cambió desde tu visita anterior</b> (actualizaste el navegador, cambiaste de pantalla o tu navegador la protege).")
+    : "";
+  almacen.set("pw_huella", huella);
+  $("#huella-txt").innerHTML += ' Para comparar qué tan única es frente a miles de personas: <a href="https://amiunique.org/fingerprint" target="_blank" rel="noopener">amiunique.org</a> o <a href="https://coveryourtracks.eff.org/" target="_blank" rel="noopener">coveryourtracks.eff.org</a>.';
+
+  // ---- Recomendaciones
+  const R = [];
+  const add = (nivel, titulo, como) => R.push({ nivel, titulo, como });
+  if (canvasHash && gl && fuentes.length > 15)
+    add("alto", "Tu equipo tiene una huella digital muy identificable",
+        `Canvas, tarjeta gráfica (${esc(gl.modelo)}) y ${fuentes.length} fuentes permiten reconocerte sin cookies. Si necesitas cuentas separadas, usa <b>Firefox con “resistFingerprinting”</b> (about:config → privacy.resistFingerprinting = true) o <b>Brave</b> (aleatoriza la huella por sitio). Cambiar de navegador no basta si es el mismo equipo y la misma IP.`);
+  add("alto", "Usa un perfil de navegador distinto para cada cuenta",
+      "Las cookies y el almacenamiento local vinculan tus cuentas al instante. Crea perfiles separados (Chrome/Edge: icono de perfil → Agregar) o usa <b>Firefox Multi-Account Containers</b>. Nunca abras dos cuentas del mismo sitio en el mismo perfil.");
+  if (!vpnProbable)
+    add("medio", "Tu IP revela tu proveedor y ciudad",
+        `Todas tus cuentas desde esta red comparten la IP ${esc(ip?.ip || "")}${ip?.isp ? " (" + esc(ip.isp) + ")" : ""}. Para pruebas de seguridad autorizadas, pide al sitio que agregue tu IP a una lista blanca o un entorno de pruebas, en lugar de esconderte: así no te bloquean.`);
+  if (zonaDistinta)
+    add("alto", "Tu zona horaria no coincide con tu IP",
+        "Es una señal típica que usan los antifraude para detectar VPN. Si usas VPN, elige un servidor del mismo país o ajusta la zona horaria.");
+  if (rtc.ips.some(x => ip && x !== ip.ip && x.includes(".") && !/^(10|192\.168|172\.)/.test(x)))
+    add("alto", "WebRTC muestra una IP distinta a la de tu conexión",
+        "Si usas VPN, tu IP real podría filtrarse. Instala uBlock Origin y activa “Evitar que WebRTC filtre direcciones IP locales”, o desactiva WebRTC.");
+  if (!adblock)
+    add("medio", "Instala un bloqueador de rastreadores",
+        'Con <a href="https://ublockorigin.com/" target="_blank" rel="noopener">uBlock Origin</a> (o Brave) se bloquea la mayoría de rastreadores de publicidad y redes sociales que te siguen entre páginas.');
+  if (!navigator.globalPrivacyControl)
+    add("bajo", "Activa la señal Global Privacy Control (GPC)",
+        "Firefox: Ajustes → Privacidad → “Decir a los sitios web que no vendan ni compartan mis datos”. Brave la trae activada.");
+  add("medio", "Borra cookies y datos de sitios con regularidad",
+      "Chrome/Edge: Ctrl+Shift+Supr → “Cookies y otros datos de sitios”. O en el candado junto a la URL → Cookies y datos del sitio → borrar solo para esa web.");
+  add("medio", "Revisa lo que Google guarda de ti",
+      '<a href="https://myactivity.google.com" target="_blank" rel="noopener">Mi actividad</a> (borra y activa el borrado automático), <a href="https://myadcenter.google.com" target="_blank" rel="noopener">Mi centro de anuncios</a> (desactiva anuncios personalizados) y <a href="https://myaccount.google.com/data-and-privacy" target="_blank" rel="noopener">Datos y privacidad</a>. Si estás conectado a Google en el navegador, Google te reconoce en las webs que usan sus servicios.');
+  add("bajo", "Revisa los permisos que diste a las webs",
+      "Chrome/Edge: Configuración → Privacidad y seguridad → Configuración de sitios (ubicación, cámara, micrófono, notificaciones).");
+  add("bajo", "Cuida los datos que más te vinculan",
+      "Más que el navegador, las cuentas se relacionan por: número de celular, tarjeta o medio de pago, dirección de envío y correo de recuperación.");
+  $("#recos").innerHTML = R.sort((a, b) => ["alto", "medio", "bajo"].indexOf(a.nivel) - ["alto", "medio", "bajo"].indexOf(b.nivel))
+    .map(r => `<div class="reco ${r.nivel}"><b>${r.titulo}</b><div class="como">${r.como}</div></div>`).join("");
+}
+recolectar();
+
+// ============================================================ PESTAÑA 2: análisis
+const REPO = (() => {
+  const dueño = location.hostname.endsWith(".github.io") ? location.hostname.split(".")[0] : "monitor-precios";
+  const parte = location.pathname.split("/").filter(Boolean)[0];
+  const repo = parte && parte !== "docs" && !parte.endsWith(".html") ? parte : dueño + ".github.io";
+  return dueño + "/" + repo;
+})();
+$("#t-owner").textContent = REPO.split("/")[0];
+$("#t-repo").textContent = REPO.split("/")[1];
+const API = `https://api.github.com/repos/${REPO}`;
+const token = () => almacen.get("pw_token");
+const cab = (extra = {}) => ({ "Accept": "application/vnd.github+json", "Authorization": `Bearer ${token()}`, ...extra });
+
+function pintarToken() {
+  const hay = !!token();
+  $("#t-estado").innerHTML = hay ? "✅ Token guardado en este navegador." : "Aún no hay token guardado.";
+  $("#config-token").style.opacity = hay ? ".75" : "1";
+}
+pintarToken();
+$("#t-guardar").onclick = async () => {
+  const t = $("#t-token").value.trim();
+  if (!t) return;
+  almacen.set("pw_token", t); $("#t-token").value = "";
+  $("#t-estado").textContent = "Verificando…";
+  try {
+    const r = await fetch(API, { headers: cab() });
+    $("#t-estado").innerHTML = r.ok ? "✅ Token válido y guardado." : `⚠️ GitHub respondió ${r.status}. Revisa que el token tenga acceso a ${esc(REPO)}.`;
+  } catch (e) { $("#t-estado").textContent = "⚠️ No se pudo verificar (sin conexión)."; }
+  setTimeout(pintarToken, 2500);
+};
+$("#t-borrar").onclick = () => { almacen.del("pw_token"); pintarToken(); };
+
+async function leerArchivo(ruta) {
+  if (token()) {
+    const r = await fetch(`${API}/contents/${ruta}?t=${Date.now()}`, { headers: cab({ "Accept": "application/vnd.github.raw+json" }) });
+    if (r.ok) return r.json();
+    if (r.status !== 404) throw new Error("GitHub " + r.status);
+    return null;
+  }
+  const r = await fetch(ruta.replace(/^docs\//, "") + "?t=" + Date.now());
+  return r.ok ? r.json() : null;
+}
+
+async function cargarLista() {
+  const cont = $("#lista-rep");
+  try {
+    const idx = await leerArchivo("docs/reportes/indice.json") || [];
+    if (!idx.length) { cont.innerHTML = '<span class="sub">Todavía no hay reportes. Analiza tu primera página arriba.</span>'; return; }
+    cont.innerHTML = idx.map(r => `<button data-id="${esc(r.id)}">
+        <span><b>${esc(r.titulo || r.url)}</b><br><span class="sub">${esc(r.url)} · ${esc((r.fecha || "").replace("T", " "))}</span></span>
+        <span><span class="nivel n-${r.nivel === "bajo" ? "bajo" : r.nivel === "medio" ? "medio" : r.nivel === "error" ? "info" : "alto"}">${esc(r.nivel === "error" ? "error" : "rastreo " + r.nivel)}</span>
+        <span class="chip">${r.rastreadores} rastreadores</span><span class="chip">${r.cookies} cookies</span></span></button>`).join("");
+    cont.querySelectorAll("button").forEach(b => b.onclick = () => verReporte(b.dataset.id));
+  } catch (e) { cont.innerHTML = `<span class="sub">No se pudo cargar la lista (${esc(e.message)}).</span>`; }
+}
+
+$("#a-btn").onclick = async () => {
+  let url = $("#a-url").value.trim();
+  if (!url) return;
+  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+  if (!token()) { $("#a-estado").innerHTML = "⚠️ Primero guarda tu token en “Configuración”."; $("#config-token").scrollIntoView({ behavior: "smooth" }); return; }
+  const host = (() => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch (e) { return ""; } })();
+  if (!host) { $("#a-estado").textContent = "URL no válida."; return; }
+  const id = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14) + "-" + host.replace(/[^a-z0-9]/gi, "-").slice(0, 25);
+  const btn = $("#a-btn"); btn.disabled = true;
+  const estado = (txt, barra = true) => $("#a-estado").innerHTML = esc(txt) + (barra ? '<div class="barra"><div></div></div>' : "");
+  estado("Enviando solicitud a GitHub…");
+  try {
+    const r = await fetch(`${API}/actions/workflows/analizar.yml/dispatches`, {
+      method: "POST", headers: cab({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ ref: "main", inputs: { url, id } }) });
+    if (r.status !== 204) throw new Error(`GitHub respondió ${r.status}: ${(await r.text()).slice(0, 150)}`);
+    const inicio = Date.now();
+    while (Date.now() - inicio < 8 * 60 * 1000) {
+      await new Promise(s => setTimeout(s, 8000));
+      const seg = Math.round((Date.now() - inicio) / 1000);
+      const rep = await leerArchivo(`docs/reportes/${id}.json`).catch(() => null);
+      if (rep) { estado(`✅ Análisis listo (${seg} s).`, false); await verReporte(id, rep); cargarLista(); btn.disabled = false; return; }
+      let fase = "En cola";
+      try {
+        const runs = await (await fetch(`${API}/actions/workflows/analizar.yml/runs?per_page=1&event=workflow_dispatch`, { headers: cab() })).json();
+        const run = runs.workflow_runs && runs.workflow_runs[0];
+        if (run && new Date(run.created_at).getTime() > inicio - 60000) {
+          if (run.status === "completed" && run.conclusion !== "success") throw new Error(`El análisis falló (${run.conclusion}). Revisa la pestaña Actions del repositorio.`);
+          fase = run.status === "in_progress" ? "Analizando la página con un navegador real" : run.status === "completed" ? "Guardando el reporte" : "En cola";
+        }
+      } catch (e) { if (/falló/.test(e.message)) throw e; }
+      estado(`${fase}… (${seg} s)`);
+    }
+    throw new Error("Tardó demasiado. Revisa la pestaña Actions del repositorio.");
+  } catch (e) { estado("⚠️ " + e.message, false); btn.disabled = false; }
+};
+
+const NOM_CAT = { antifraude: "Antifraude / huella del dispositivo", publicidad: "Publicidad", social: "Redes sociales",
+  analitica: "Analítica", marketing: "Marketing", consentimiento: "Aviso de cookies", soporte: "Soporte", cdn: "Contenido técnico", otro: "Otros" };
+const NOM_TEC = { canvas: "Canvas", webgl: "WebGL (tarjeta gráfica)", audio: "Audio", fuentes: "Fuentes instaladas", webrtc: "WebRTC (IP)",
+  navegador: "Datos del equipo", pantalla: "Pantalla", bateria: "Batería", dispositivos: "Cámara/micrófono", permisos: "Permisos", zona_horaria: "Zona horaria" };
+
+async function verReporte(id, rep) {
+  const cont = $("#reporte");
+  cont.innerHTML = '<div class="card">Cargando reporte…</div>';
+  try { rep = rep || await leerArchivo(`docs/reportes/${id}.json`); } catch (e) { rep = null; }
+  if (!rep) { cont.innerHTML = '<div class="card">No se encontró el reporte.</div>'; return; }
+  if (rep.error) { cont.innerHTML = `<div class="card"><h2>${esc(rep.url)}</h2>⚠️ ${esc(rep.error)}</div>`; return; }
+  const s = rep.resumen, cats = s.por_categoria || {};
+  const img = rep.captura ? `https://raw.githubusercontent.com/${REPO}/main/docs/reportes/${encodeURIComponent(rep.captura)}` : "";
+  const nivelCls = rep.nivel === "bajo" ? "bajo" : rep.nivel === "medio" ? "medio" : "alto";
+
+  // recomendaciones específicas del sitio
+  const R = [];
+  if (cats.antifraude) R.push(["alto", "Este sitio genera una huella de tu dispositivo",
+    "Usa servicios antifraude/antibots. Varias cuentas creadas desde el mismo equipo e IP serán vinculadas aunque uses correos distintos. Para pruebas legítimas con varias cuentas, pide al sitio un entorno de pruebas o que pongan tu IP en lista blanca."]);
+  if ((s.tecnicas_huella || []).length >= 2) R.push(["alto", `Usa ${s.tecnicas_huella.length} técnicas de huella digital (${s.tecnicas_huella.map(t => NOM_TEC[t] || t).join(", ")})`,
+    "Borrar cookies no basta para que no te reconozca. Un perfil de navegador nuevo + Firefox con resistFingerprinting o Brave reducen esta huella."]);
+  if (cats.social) R.push(["medio", "Le avisa a redes sociales que entraste",
+    "Si tienes sesión abierta en Facebook/Instagram/TikTok en el mismo navegador, te reconocen. Usa un contenedor de Firefox para redes sociales o un bloqueador como uBlock Origin."]);
+  if (cats.publicidad) R.push(["medio", "Comparte tu visita con redes de publicidad",
+    "Por eso luego ves anuncios de lo que miraste. uBlock Origin los bloquea; en Google desactiva los anuncios personalizados (myadcenter.google.com)."]);
+  if (s.cookies_mas_1_año) R.push(["medio", `${s.cookies_mas_1_año} cookies duran más de un año`,
+    "Borra los datos de este sitio: candado junto a la URL → Cookies y datos del sitio → borrar."]);
+  if (rep.servicios.some(x => /graba sesiones/.test(x.servicio))) R.push(["medio", "Graba tu sesión (movimientos del mouse, clics, lo que escribes en formularios no protegidos)",
+    "Es legal y común, pero considera no escribir datos sensibles fuera de los campos de contraseña."]);
+  if (!R.length) R.push(["bajo", "Rastreo bajo", "Este sitio carga pocos rastreadores en una visita sin sesión."]);
+
+  const filasServ = Object.keys(NOM_CAT).filter(c => rep.servicios.some(x => x.categoria === c)).map(c =>
+    `<h3>${esc(NOM_CAT[c])}</h3>` + rep.servicios.filter(x => x.categoria === c).map(x =>
+      `<div style="margin:4px 0"><span class="chip cat-${esc(c)}">${esc(x.servicio)}</span> <span class="sub">${esc(x.descripcion)}</span></div>`).join("")).join("");
+
+  const filasHuella = (rep.huellas || []).map(h => `<tr><td><b>${esc(NOM_TEC[h.tecnica] || h.tecnica)}</b><div class="sub">${esc(h.descripcion)}</div>
+      ${h.detalles.length ? `<div>${h.detalles.map(d => `<span class="chip">${esc(d)}</span>`).join("")}</div>` : ""}</td>
+      <td class="mono">${h.scripts.map(x => `${x.servicio ? `<span class="chip cat-antifraude">${esc(x.servicio)}</span><br>` : ""}${esc(x.script)}`).join("<br><br>")}</td></tr>`).join("");
+
+  const filasCookies = rep.cookies.map(c => `<tr><td class="mono">${esc(c.nombre)}</td><td class="mono">${esc(c.dominio)}</td>
+      <td>${c.propia ? "Propia" : `<span class="chip cat-${esc(c.categoria || "otro")}">${esc(c.servicio || "Tercero")}</span>`}</td>
+      <td>${c.dias == null ? "Sesión" : c.dias > 365 ? `<b>${Math.round(c.dias / 30)} meses</b>` : c.dias >= 1 ? Math.round(c.dias) + " días" : "< 1 día"}</td></tr>`).join("");
+
+  const filasTerceros = rep.terceros.slice(0, 60).map(t => `<tr><td class="mono">${esc(t.dominio)}</td>
+      <td>${t.servicio ? `<span class="chip cat-${esc(t.categoria)}">${esc(t.servicio)}</span>` : `<span class="sub">${esc(NOM_CAT[t.categoria] || t.categoria)}</span>`}</td>
+      <td>${t.peticiones}</td><td class="sub">${esc(Object.keys(t.tipos).join(", "))}</td></tr>`).join("");
+
+  const ls = rep.almacenamiento || {};
+  cont.innerHTML = `<div class="card">
+    <div class="reporte-top">
+      ${img ? `<img src="${img}" alt="Captura" loading="lazy" onerror="this.remove()">` : ""}
+      <div style="flex:1;min-width:240px">
+        <h2 style="margin-bottom:4px">${esc(rep.titulo || rep.url)}</h2>
+        <div class="sub"><a href="${esc(rep.url)}" target="_blank" rel="noopener noreferrer">${esc(rep.url)}</a></div>
+        <div class="sub">Analizado: ${esc(rep.fecha.replace("T", " "))} · ${rep.duracion_seg}s</div>
+        <p><span class="nivel n-${nivelCls}" style="font-size:.9rem;padding:5px 12px">Nivel de rastreo: ${esc(rep.nivel)}</span></p>
+        ${rep.error_carga ? `<div class="aviso">⚠️ La página tuvo problemas al cargar: ${esc(rep.error_carga)}</div>` : ""}
+      </div>
+    </div>
+    <div class="cifras">
+      <div class="cifra"><b>${s.rastreadores}</b><span>rastreadores conocidos</span></div>
+      <div class="cifra"><b>${s.empresas_terceras}</b><span>empresas externas reciben datos</span></div>
+      <div class="cifra"><b>${s.cookies_total}</b><span>cookies (${s.cookies_terceros} de terceros)</span></div>
+      <div class="cifra"><b>${(s.tecnicas_huella || []).length}</b><span>técnicas de huella digital</span></div>
+      <div class="cifra"><b>${s.peticiones_total}</b><span>peticiones de red</span></div>
+    </div>
+    <div class="aviso">${esc(rep.nota)}</div>
+  </div>
+
+  <div class="card"><h2>✅ Recomendaciones para este sitio</h2>
+    ${R.map(([n, t, c]) => `<div class="reco ${n}"><b>${esc(t)}</b><div class="como">${esc(c)}</div></div>`).join("")}</div>
+
+  <div class="card"><h2>🏢 Servicios y rastreadores detectados</h2>${filasServ || '<span class="sub">No se detectaron rastreadores conocidos.</span>'}</div>
+
+  <div class="card"><h2>🧬 Técnicas de huella digital y quién las usa</h2>
+    ${filasHuella ? `<div class="tabla"><table><tr><th>Técnica</th><th>Script que la usa</th></tr>${filasHuella}</table></div>` : '<span class="sub">No se detectaron técnicas de huella digital.</span>'}</div>
+
+  <div class="card"><h2>🍪 Cookies (${rep.cookies.length})</h2>
+    ${filasCookies ? `<div class="tabla"><table><tr><th>Nombre</th><th>Dominio</th><th>Origen</th><th>Duración</th></tr>${filasCookies}</table></div>` : '<span class="sub">Sin cookies.</span>'}</div>
+
+  <div class="card"><h2>🌍 A quién envía datos (${rep.terceros.length} dominios externos)</h2>
+    ${filasTerceros ? `<div class="tabla"><table><tr><th>Dominio</th><th>Servicio</th><th>Peticiones</th><th>Tipo</th></tr>${filasTerceros}</table></div>` : '<span class="sub">No contacta dominios externos.</span>'}</div>
+
+  <div class="card"><h2>💾 Datos guardados en tu navegador</h2>
+    <p class="sub">localStorage (permanente): ${(ls.localStorage || []).length} · sessionStorage (hasta cerrar la pestaña): ${(ls.sessionStorage || []).length}</p>
+    ${(ls.localStorage || []).length ? `<div>${ls.localStorage.map(x => `<span class="chip">${esc(x.clave)}</span>`).join("")}</div>` : ""}</div>`;
+  cont.scrollIntoView({ behavior: "smooth" });
+}
+
+// abrir un reporte directo con #r=<id>
+if (location.hash.startsWith("#r=")) {
+  document.querySelector('[data-p="analizar"]').click();
+  verReporte(decodeURIComponent(location.hash.slice(3)));
+}
+</script>
+</body>
+</html>
