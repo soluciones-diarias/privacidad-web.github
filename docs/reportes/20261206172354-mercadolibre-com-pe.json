@@ -1,0 +1,230 @@
+{
+ "id": "20261206172354-mercadolibre-com-pe",
+ "url": "https://www.mercadolibre.com.pe/",
+ "url_final": "https://www.mercadolibre.com.pe/gz/account-verification?go=https%3A%2F%2Fwww.mercadolibre.com.pe%2F&tid=def3496f-de64-4d77-8cd0-a562787115d3",
+ "titulo": "Mercado Libre",
+ "fecha": "2026-12-06T12:25-05:00",
+ "duracion_seg": 19,
+ "error_carga": null,
+ "captura": "20261206172354-mercadolibre-com-pe.jpg",
+ "nivel": "bajo",
+ "puntos": 5,
+ "resumen": {
+  "peticiones_total": 41,
+  "dominios_terceros": 6,
+  "empresas_terceras": 5,
+  "cookies_total": 8,
+  "cookies_terceros": 5,
+  "cookies_mas_1_año": 5,
+  "almacenamiento_local": 0,
+  "rastreadores": 0,
+  "por_categoria": {},
+  "tecnicas_huella": []
+ },
+ "servicios": [],
+ "huellas": [
+  {
+   "tecnica": "navegador",
+   "descripcion": "Lee datos del equipo: núcleos, memoria, plataforma, idiomas, plugins.",
+   "detalles": [
+    "deviceMemory",
+    "hardwareConcurrency",
+    "userAgentData (alta precisión)",
+    "webdriver"
+   ],
+   "scripts": [
+    {
+     "script": "https://http2.mlstatic.com/storage/melidata-js-sdk/js/3/0.7.14/melidata.min.js",
+     "servicio": null
+    },
+    {
+     "script": "https://http2.mlstatic.com/frontend-assets/web-monitoring/1.7.0-alpha/bases.min.js",
+     "servicio": null
+    }
+   ]
+  },
+  {
+   "tecnica": "pantalla",
+   "descripcion": "Lee tamaño y profundidad de color de la pantalla.",
+   "detalles": [
+    "availHeight",
+    "availWidth"
+   ],
+   "scripts": [
+    {
+     "script": "https://http2.mlstatic.com/storage/melidata-js-sdk/js/3/0.7.14/melidata.min.js",
+     "servicio": null
+    }
+   ]
+  }
+ ],
+ "terceros": [
+  {
+   "dominio": "http2.mlstatic.com",
+   "dueño": "mlstatic.com",
+   "servicio": null,
+   "categoria": "cdn",
+   "peticiones": 29,
+   "tipos": {
+    "stylesheet": 2,
+    "script": 22,
+    "font": 3,
+    "image": 1,
+    "fetch": 1
+   }
+  },
+  {
+   "dominio": "melidata.mercadolibre.com",
+   "dueño": "mercadolibre.com",
+   "servicio": null,
+   "categoria": "otro",
+   "peticiones": 2,
+   "tipos": {
+    "image": 2
+   }
+  },
+  {
+   "dominio": "api.mercadolibre.com",
+   "dueño": "mercadolibre.com",
+   "servicio": null,
+   "categoria": "otro",
+   "peticiones": 2,
+   "tipos": {
+    "xhr": 2
+   }
+  },
+  {
+   "dominio": "o11y-proxy-otel-frontend.meli.com",
+   "dueño": "meli.com",
+   "servicio": null,
+   "categoria": "otro",
+   "peticiones": 2,
+   "tipos": {
+    "fetch": 2
+   }
+  },
+  {
+   "dominio": "melidata.mercadopago.com",
+   "dueño": "mercadopago.com",
+   "servicio": null,
+   "categoria": "otro",
+   "peticiones": 1,
+   "tipos": {
+    "image": 1
+   }
+  },
+  {
+   "dominio": "melidata.mercadopago.com.pe",
+   "dueño": "mercadopago.com.pe",
+   "servicio": null,
+   "categoria": "otro",
+   "peticiones": 1,
+   "tipos": {
+    "image": 1
+   }
+  }
+ ],
+ "cookies": [
+  {
+   "nombre": "_d2id",
+   "dominio": ".mercadolibre.com",
+   "propia": false,
+   "servicio": null,
+   "categoria": "otro",
+   "dias": 400.0,
+   "segura": true,
+   "httpOnly": false,
+   "sameSite": "None",
+   "tamaño": 36
+  },
+  {
+   "nombre": "_d2id",
+   "dominio": ".mercadolibre.com",
+   "propia": false,
+   "servicio": null,
+   "categoria": "otro",
+   "dias": 400.0,
+   "segura": true,
+   "httpOnly": false,
+   "sameSite": "None",
+   "tamaño": 36
+  },
+  {
+   "nombre": "_d2id",
+   "dominio": ".mercadopago.com",
+   "propia": false,
+   "servicio": null,
+   "categoria": "otro",
+   "dias": 400.0,
+   "segura": true,
+   "httpOnly": false,
+   "sameSite": "None",
+   "tamaño": 36
+  },
+  {
+   "nombre": "_d2id",
+   "dominio": ".mercadopago.com",
+   "propia": false,
+   "servicio": null,
+   "categoria": "otro",
+   "dias": 365.0,
+   "segura": true,
+   "httpOnly": false,
+   "sameSite": "None",
+   "tamaño": 38
+  },
+  {
+   "nombre": "_d2id",
+   "dominio": ".mercadopago.com.pe",
+   "propia": false,
+   "servicio": null,
+   "categoria": "otro",
+   "dias": 400.0,
+   "segura": true,
+   "httpOnly": false,
+   "sameSite": "None",
+   "tamaño": 36
+  },
+  {
+   "nombre": "_d2id",
+   "dominio": ".mercadolibre.com.pe",
+   "propia": true,
+   "servicio": null,
+   "categoria": null,
+   "dias": 400.0,
+   "segura": true,
+   "httpOnly": false,
+   "sameSite": "None",
+   "tamaño": 36
+  },
+  {
+   "nombre": "_mldataSessionId",
+   "dominio": ".mercadolibre.com.pe",
+   "propia": true,
+   "servicio": null,
+   "categoria": null,
+   "dias": 0.0,
+   "segura": true,
+   "httpOnly": false,
+   "sameSite": "None",
+   "tamaño": 36
+  },
+  {
+   "nombre": "_csrf",
+   "dominio": "www.mercadolibre.com.pe",
+   "propia": true,
+   "servicio": null,
+   "categoria": null,
+   "dias": null,
+   "segura": true,
+   "httpOnly": true,
+   "sameSite": "None",
+   "tamaño": 24
+  }
+ ],
+ "almacenamiento": {
+  "localStorage": [],
+  "sessionStorage": []
+ },
+ "nota": "Visita simulada sin iniciar sesión y sin aceptar el aviso de cookies; al aceptar o iniciar sesión, normalmente se cargan más rastreadores."
+}
